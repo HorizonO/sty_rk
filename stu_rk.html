@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统集成项目管理工程师备考计划表（2026）</title>
+    <style>
+        /* 基础重置 & 苹果风格基础配置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+        }
+        
+        :root {
+            --apple-white: #ffffff;
+            --apple-gray-50: #f9fafb;
+            --apple-gray-100: #f3f4f6;
+            --apple-gray-200: #e5e7eb;
+            --apple-gray-300: #d1d5db;
+            --apple-gray-400: #9ca3af;
+            --apple-gray-500: #6b7280;
+            --apple-gray-600: #4b5563;
+            --apple-gray-700: #374151;
+            --apple-gray-800: #1f2937;
+            --apple-blue-500: #0071e3;
+            --apple-blue-600: #0066cc;
+            --apple-red-500: #ff3b30;
+            --apple-green-500: #34c759;
+            --apple-yellow-500: #ffcc00;
+            --apple-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --apple-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --apple-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+            --apple-radius-sm: 8px;
+            --apple-radius-md: 12px;
+            --apple-radius-lg: 16px;
+            --transition-default: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        body {
+            background-color: var(--apple-gray-50);
+            color: var(--apple-gray-800);
+            line-height: 1.5;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* 容器样式 - 三列式布局 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 24px;
+            min-height: 100vh;
+        }
+
+        /* 左侧列：计划信息和小贴士 */
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 中间列：错题本 */
+        .middle-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 右侧列：学习阶段 */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 卡片基础样式 */
+        .card {
+            background: var(--apple-white);
+            border-radius: var(--apple-radius-md);
+            box-shadow: var(--apple-shadow-sm);
+            overflow: hidden;
+            border: 1px solid var(--apple-gray-200);
+        }
+
+        /* 头部信息栏 - 苹果卡片风格 */
+        .plan-header {
+            background-color: var(--apple-blue-500);
+            color: var(--apple-white);
+            padding: 20px 24px;
+            border-radius: var(--apple-radius-md);
+            box-shadow: var(--apple-shadow-sm);
+        }
+
+        .plan-header p {
+            margin: 8px 0;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        /* 小贴士模块 - 苹果提示框风格 */
+        .tips {
+            background-color: var(--apple-gray-50);
+            padding: 20px 24px;
+            border-radius: var(--apple-radius-md);
+            border: 1px solid var(--apple-gray-200);
+        }
+
+        .tips h3 {
+            color: var(--apple-gray-700);
+            margin-bottom: 12px;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .tips ul {
+            padding-left: 20px;
+        }
+
+        .tips li {
+            margin-bottom: 8px;
+            font-size: 15px;
+            color: var(--apple-gray-600);
+        }
+
+        /* 错题本模块 - 苹果卡片风格 */
+        .notebook-section {
+            border-radius: var(--apple-radius-md);
+            overflow: hidden;
+            background: var(--apple-white);
+            border: 1px solid var(--apple-gray-200);
+            box-shadow: var(--apple-shadow-sm);
+        }
+
+        .notebook-title {
+            background-color: var(--apple-red-500);
+            color: var(--apple-white);
+            padding: 16px 24px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition-default);
+        }
+
+        .notebook-title:hover {
+            background-color: #ff453a;
+        }
+
+        .notebook-title .icon {
+            font-size: 18px;
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .notebook-content {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+        }
+
+        .notebook-section.active .notebook-content {
+            padding: 24px;
+            max-height: 2000px;
+        }
+
+        .notebook-section.active .icon {
+            transform: rotate(180deg);
+        }
+
+        .notebook-editor {
+            margin-bottom: 24px;
+        }
+
+        .chapter-select {
+            padding: 10px 16px;
+            border: 1px solid var(--apple-gray-200);
+            border-radius: var(--apple-radius-sm);
+            margin-right: 12px;
+            font-size: 15px;
+            background-color: var(--apple-white);
+            color: var(--apple-gray-700);
+            transition: var(--transition-default);
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .chapter-select:focus {
+            outline: none;
+            border-color: var(--apple-blue-500);
+            box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.2);
+        }
+
+        .error-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--apple-gray-200);
+            border-radius: var(--apple-radius-sm);
+            margin: 12px 0;
+            min-height: 120px;
+            resize: vertical;
+            font-size: 15px;
+            line-height: 1.5;
+            transition: var(--transition-default);
+        }
+
+        .error-input:focus {
+            outline: none;
+            border-color: var(--apple-blue-500);
+            box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.2);
+        }
+
+        .save-btn {
+            padding: 10px 24px;
+            background-color: var(--apple-blue-500);
+            color: var(--apple-white);
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: var(--transition-default);
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .save-btn:hover {
+            background-color: var(--apple-blue-600);
+        }
+
+        .error-list {
+            margin-top: 24px;
+        }
+
+        .error-item {
+            background-color: var(--apple-gray-50);
+            padding: 20px;
+            border-radius: var(--apple-radius-sm);
+            margin-bottom: 12px;
+            border-left: 3px solid var(--apple-red-500);
+            transition: var(--transition-default);
+        }
+
+        .error-item:hover {
+            box-shadow: var(--apple-shadow-sm);
+            transform: translateY(-1px);
+        }
+
+        .error-chapter {
+            font-weight: 600;
+            color: var(--apple-red-500);
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .error-content {
+            color: var(--apple-gray-700);
+            line-height: 1.6;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+
+        .error-actions {
+            margin-top: 12px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .edit-btn, .delete-btn {
+            padding: 6px 16px;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: var(--transition-default);
+        }
+
+        .edit-btn {
+            background-color: var(--apple-gray-100);
+            color: var(--apple-gray-800);
+        }
+
+        .edit-btn:hover {
+            background-color: var(--apple-gray-200);
+        }
+
+        .delete-btn {
+            background-color: var(--apple-red-500);
+            color: var(--apple-white);
+        }
+
+        .delete-btn:hover {
+            background-color: #ff453a;
+        }
+
+        /* 阶段模块 - 苹果卡片风格 */
+        .phase {
+            border-radius: var(--apple-radius-md);
+            overflow: hidden;
+            background: var(--apple-white);
+            border: 1px solid var(--apple-gray-200);
+            box-shadow: var(--apple-shadow-sm);
+            margin-bottom: 20px;
+        }
+
+        .phase-title {
+            background-color: var(--apple-gray-800);
+            color: var(--apple-white);
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition-default);
+        }
+
+        .phase-title:hover {
+            background-color: #272e3b;
+        }
+
+        .phase-title .icon {
+            font-size: 16px;
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .phase-content {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+        }
+
+        .phase.active .phase-content {
+            padding: 20px;
+            max-height: 2000px;
+        }
+
+        .phase.active .icon {
+            transform: rotate(180deg);
+        }
+
+        /* 每日计划项 - 苹果列表风格 */
+        .day-item {
+            margin: 12px 0;
+            padding: 16px;
+            background-color: var(--apple-gray-50);
+            border-radius: var(--apple-radius-sm);
+            border-left: 3px solid var(--apple-blue-500);
+            transition: var(--transition-default);
+        }
+
+        .day-item:hover {
+            box-shadow: var(--apple-shadow-sm);
+            transform: translateY(-1px);
+        }
+
+        .day-item.completed {
+            background-color: #f0fdf4;
+            border-left-color: var(--apple-green-500);
+            opacity: 0.9;
+        }
+
+        .day-title {
+            font-weight: 600;
+            color: var(--apple-gray-800);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+        }
+
+        .day-item.completed .day-title {
+            color: var(--apple-green-500);
+            text-decoration: line-through;
+        }
+
+        .day-content {
+            margin-left: 0;
+        }
+
+        .study-item {
+            margin: 8px 0;
+            padding-left: 12px;
+            border-left: 2px solid var(--apple-gray-300);
+            font-size: 14px;
+            color: var(--apple-gray-700);
+            line-height: 1.5;
+        }
+
+        .fragment-time, .night-time {
+            font-weight: 600;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .fragment-time {
+            color: #ff9500;
+        }
+
+        .night-time {
+            color: #5856d6;
+        }
+
+        .review-mark {
+            color: var(--apple-red-500);
+            font-weight: 600;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        /* 复选框样式 - 苹果风格自定义 */
+        .complete-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--apple-green-500);
+            border-radius: 4px;
+        }
+
+        .complete-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--apple-gray-600);
+            font-size: 13px;
+        }
+
+        /* 响应式适配 - 苹果移动端适配逻辑 */
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .right-column {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 16px;
+                gap: 16px;
+            }
+
+            .plan-header, .tips {
+                padding: 16px;
+            }
+
+            .phase-title, .notebook-title {
+                padding: 14px 16px;
+                font-size: 16px;
+            }
+
+            .phase-content, .notebook-content {
+                padding: 16px;
+            }
+
+            .day-item {
+                padding: 16px;
+            }
+
+            .study-item {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 左侧列：计划信息和小贴士 -->
+        <div class="left-column">
+            <div class="plan-header">
+                <p>📅 备考周期：2026年2月1日 - 2026年5月（考试前）</p>
+                <p>⏰ 每日学习时长：晚上固定2小时 + 上班碎片化时间（灵活）</p>
+                <p>🎯 目标：通过系统集成项目管理工程师（中级）考试</p>
+            </div>
+
+            <div class="tips">
+                <h3>备考小贴士</h3>
+                <ul>
+                    <li>晚上2小时建议连续学习，专注攻克核心知识点和练习题</li>
+                    <li>上班碎片化时间（如通勤、午休）适合记忆概念、背记公式、刷单选题</li>
+                    <li>每个阶段结束后务必完成阶段复习，避免学了就忘</li>
+                    <li>标记为「已完成」的日期和错题本内容会保存到浏览器，刷新后不丢失</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 中间列：错题本 -->
+        <div class="middle-column">
+            <div class="notebook-section" id="notebook">
+                <div class="notebook-title">
+                    <span>📒 错题本</span>
+                    <span class="icon">▼</span>
+                </div>
+                <div class="notebook-content">
+                    <div class="notebook-editor">
+                        <label>选择章节：</label>
+                        <select class="chapter-select" id="chapterSelect">
+                            <option value="第1章 信息化知识">第1章 信息化知识</option>
+                            <option value="第2章 信息系统集成及服务管理">第2章 信息系统集成及服务管理</option>
+                            <option value="第3章 信息系统集成专业技术知识">第3章 信息系统集成专业技术知识</option>
+                            <option value="第4章 项目管理一般知识">第4章 项目管理一般知识</option>
+                            <option value="第5章 项目立项管理">第5章 项目立项管理</option>
+                            <option value="第6章 项目整体管理">第6章 项目整体管理</option>
+                            <option value="第7章 项目范围管理">第7章 项目范围管理</option>
+                            <option value="第8章 项目时间管理">第8章 项目时间管理</option>
+                            <option value="第9章 项目成本管理">第9章 项目成本管理</option>
+                            <option value="第10章 项目质量管理">第10章 项目质量管理</option>
+                            <option value="第11章 项目人力资源管理">第11章 项目人力资源管理</option>
+                            <option value="第12章 项目沟通管理">第12章 项目沟通管理</option>
+                            <option value="第13章 项目合同管理">第13章 项目合同管理</option>
+                            <option value="第14章 项目采购管理">第14章 项目采购管理</option>
+                            <option value="第15章 项目风险管理">第15章 项目风险管理</option>
+                            <option value="第16章 项目收尾管理">第16章 项目收尾管理</option>
+                            <option value="第17章 知识产权与法律法规">第17章 知识产权与法律法规</option>
+                            <option value="真题错题">真题错题</option>
+                        </select>
+                        <textarea class="error-input" id="errorInput" placeholder="请输入错题内容，建议格式：
+1. 题目：xxx
+2. 错误答案：xxx
+3. 正确答案：xxx
+4. 错误原因/知识点：xxx"></textarea>
+                        <button class="save-btn" id="saveErrorBtn" onclick="saveError()">保存错题</button>
+                        <button class="save-btn" id="updateErrorBtn" style="display:none;" onclick="updateError()">更新错题</button>
+                    </div>
+                    <div class="error-list" id="errorList">
+                        <!-- 错题列表会动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧列：学习阶段 -->
+        <div class="right-column">
+            <!-- 第一阶段：基础夯实期 -->
+            <div class="phase" id="phase1">
+                <div class="phase-title">
+                    <span>第一阶段：基础夯实期（2月）</span>
+                    <span class="icon">▼</span>
+                </div>
+                <div class="phase-content">
+                    <!-- 2月第一周 -->
+                    <div class="day-item" id="day1-item">
+                        <div class="day-title">
+                            <span>2月1日（周四）</span>
+                            <label class="complete-label">
+                                <input type="checkbox" class="complete-checkbox" id="day1" onchange="toggleComplete('day1')">
+                                已完成
+                            </label>
+                        </div>
+                        <div class="day-content">
+                            <div class="study-item"><span class="night-time">晚上2小时：</span>教材第1章（信息化知识）通读，梳理核心考点</div>
+                            <div class="study-item"><span class="fragment-time">碎片化时间：</span>记忆信息化相关基础定义</div>
+                        </div>
+                    </div>
+                    <div class="day-item" id="day2-item">
+                        <div class="day-title">
+                            <span>2月2日（周五）</span>
+                            <label class="complete-label">
+                                <input type="checkbox" class="complete-checkbox" id="day2" onchange="toggleComplete('day2')">
+                                已完成
+                            </label>
+                        </div>
+                        <div class="day-content">
+                            <div class="study-item"><span class="night-time">晚上2小时：</span>教材第1章知识点复盘，做配套单选题，整理错题</div>
+                            <div class="study-item"><span class="fragment-time">碎片化时间：</span>回顾错题涉及的知识点</div>
+                        </div>
+                    </div>
+                    <div class="day-item" id="day3-item">
+                        <div class="day-title">
+                            <span>2月3日（周六）</span>
+                            <label class="complete-label">
+                                <input type="checkbox" class="complete-checkbox" id="day3" onchange="toggleComplete('day3')">
+                                已完成
+                            </label>
+                        </div>
+                        <div class="day-content">
+                            <div class="study-item"><span class="night-time">晚上2小时：</span>教材第2章（信息系统集成及服务管理）通读</div>
+                            <div class="study-item"><span class="fragment-time">碎片化时间：</span>记忆系统集成资质等级、服务类型等</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第二阶段：强化提升期 -->
+            <div class="phase" id="phase2">
+                <div class="phase-title">
+                    <span>第二阶段：强化提升期（3月）</span>
+                    <span class="icon">▼</span>
+                </div>
+                <div class="phase-content">
+                    <div class="day-item" id="mar1-item">
+                        <div class="day-title">
+                            <span>3月1日-3月7日（第一周）</span>
+                            <label class="complete-label">
+                                <input type="checkbox" class="complete-checkbox" id="mar1" onchange="toggleComplete('mar1')">
+                                已完成
+                            </label>
+                        </div>
+                        <div class="day-content">
+                            <div class="study-item"><span class="night-time">晚上2小时/天：</span>第9章（项目成本管理）学习+习题；重点掌握成本估算、预算、控制方法</div>
+                            <div class="study-item"><span class="fragment-time">碎片化时间：</span>记忆成本管理相关公式（如挣值计算）</div>
+                            <div class="study-item"><span class="review-mark">周末复盘：</span>做成本管理专项计算题，巩固公式应用</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第三阶段：真题实战期 -->
+            <div class="phase" id="phase3">
+                <div class="phase-title">
+                    <span>第三阶段：真题实战期（4月）</span>
+                    <span class="icon">▼</span>
+                </div>
+                <div class="phase-content">
+                    <div class="day-item" id="apr1-item">
+                        <div class="day-title">
+                            <span>4月1日-4月7日（第一周）</span>
+                            <label class="complete-label">
+                                <input type="checkbox" class="complete-checkbox" id="apr1" onchange="toggleComplete('apr1')">
+                                已完成
+                            </label>
+                        </div>
+                        <div class="day-content">
+                            <div class="study-item"><span class="night-time">晚上2小时/天：</span>2023年上半年真题（上午选择题）限时完成+逐题分析；整理高频考点</div>
+                            <div class="study-item"><span class="fragment-time">碎片化时间：</span>背诵真题中出错的知识点，强化记忆</div>
+                            <div class="study-item"><span class="review-mark">周末复盘：</span>复盘2023年上半年真题，总结选择题答题技巧</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第四阶段：冲刺备考期 -->
+            <div class="phase" id="phase4">
+                <div class="phase-title">
+                    <span>第四阶段：冲刺备考期（5月）</span>
+                    <span class="icon">▼</span>
+                </div>
+                <div class="phase-content">
+                    <div class="day-item" id="may1-item">
+                        <div class="day-title">
+                            <span>5月1日-5月7日（第一周）</span>
+                            <label class="complete-label">
+                                <input type="checkbox" class="complete-checkbox" id="may1" onchange="toggleComplete('may1')">
+                                已完成
+                            </label>
+                        </div>
+                        <div class="day-content">
+                            <div class="study-item"><span class="night-time">晚上2小时/天：</span>错题本全面复盘（按章节分类）；重点攻克薄弱知识点（如计算题、案例答题技巧）</div>
+                            <div class="study-item"><span class="fragment-time">碎片化时间：</span>背诵核心公式、高频概念、案例答题模板</div>
+                            <div class="study-item"><span class="review-mark">周末复盘：</span>完成1套模拟题（全套），严格按照考试时间作答</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 展开/收起阶段功能
+        const phaseTitles = document.querySelectorAll('.phase-title');
+        phaseTitles.forEach(title => {
+            title.addEventListener('click', () => {
+                const phase = title.parentElement;
+                phase.classList.toggle('active');
+            });
+            // 默认展开第一阶段
+            if (title.parentElement.id === 'phase1') {
+                title.parentElement.classList.add('active');
+            }
+        });
+
+        // 错题本展开/收起
+        const notebookTitle = document.querySelector('.notebook-title');
+        notebookTitle.addEventListener('click', () => {
+            const notebook = notebookTitle.parentElement;
+            notebook.classList.toggle('active');
+        });
+
+        // API基础URL配置
+        const API_BASE_URL = 'http://localhost:3000'; // 本地开发环境
+        // const API_BASE_URL = 'https://horizono.gitee.io/stu_rk'; // gitee部署环境
+
+        // 切换完成状态
+        function toggleComplete(id) {
+            const checkbox = document.getElementById(id);
+            const dayItem = document.getElementById(`${id}-item`);
+            
+            // 更新样式
+            if (checkbox.checked) {
+                dayItem.classList.add('completed');
+            } else {
+                dayItem.classList.remove('completed');
+            }
+            
+            // 同步到后端
+            fetch(`${API_BASE_URL}/api/tasks`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    id: id,
+                    title: dayItem.querySelector('.day-title span').textContent,
+                    content: dayItem.querySelector('.day-content').innerHTML,
+                    status: checkbox.checked ? 'completed' : 'pending',
+                    phase: dayItem.closest('.phase').id
+                })
+            }).catch(error => {
+                console.error('同步完成状态失败:', error);
+            });
+        }
+
+        // 页面加载时恢复已完成标记
+        window.onload = function() {
+            // 恢复学习计划完成标记
+            fetch(`${API_BASE_URL}/api/tasks`)
+                .then(response => response.json())
+                .then(tasks => {
+                    tasks.forEach(task => {
+                        const checkbox = document.getElementById(task.id);
+                        if (checkbox && task.status === 'completed') {
+                            checkbox.checked = true;
+                            const dayItem = document.getElementById(`${task.id}-item`);
+                            if (dayItem) {
+                                dayItem.classList.add('completed');
+                            }
+                        }
+                    });
+                })
+                .catch(error => {
+                    console.error('加载完成状态失败:', error);
+                });
+
+            // 恢复错题本数据
+            fetch(`${API_BASE_URL}/api/errors`)
+                .then(response => response.json())
+                .then(errors => {
+                    displayErrors(errors);
+                })
+                .catch(error => {
+                    console.error('加载错题本失败:', error);
+                });
+        };
+
+        // 保存错题
+        function saveError() {
+            const chapterSelect = document.getElementById('chapterSelect');
+            const errorInput = document.getElementById('errorInput');
+            const chapter = chapterSelect.value;
+            const content = errorInput.value;
+
+            if (!content) {
+                alert('请输入错题内容');
+                return;
+            }
+
+            fetch(`${API_BASE_URL}/api/errors`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    chapter: chapter,
+                    content: content
+                })
+            })
+            .then(response => response.json())
+            .then(error => {
+                // 添加到错题列表
+                addErrorToList(error);
+                // 清空输入
+                errorInput.value = '';
+            })
+            .catch(error => {
+                console.error('保存错题失败:', error);
+            });
+        }
+
+        // 更新错题
+        function updateError() {
+            const chapterSelect = document.getElementById('chapterSelect');
+            const errorInput = document.getElementById('errorInput');
+            const chapter = chapterSelect.value;
+            const content = errorInput.value;
+            const errorId = document.getElementById('errorInput').dataset.errorId;
+
+            if (!content || !errorId) {
+                alert('请输入错题内容');
+                return;
+            }
+
+            fetch(`${API_BASE_URL}/api/errors/${errorId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    chapter: chapter,
+                    content: content
+                })
+            })
+            .then(response => response.json())
+            .then(error => {
+                // 刷新错题列表
+                fetch(`${API_BASE_URL}/api/errors`)
+                    .then(response => response.json())
+                    .then(errors => {
+                        displayErrors(errors);
+                    });
+                // 清空输入
+                errorInput.value = '';
+                errorInput.removeAttribute('data-error-id');
+                document.getElementById('saveErrorBtn').style.display = 'block';
+                document.getElementById('updateErrorBtn').style.display = 'none';
+            })
+            .catch(error => {
+                console.error('更新错题失败:', error);
+            });
+        }
+
+        // 编辑错题
+        function editError(errorId) {
+            fetch(`${API_BASE_URL}/api/errors/${errorId}`)
+                .then(response => response.json())
+                .then(error => {
+                    const chapterSelect = document.getElementById('chapterSelect');
+                    const errorInput = document.getElementById('errorInput');
+                    chapterSelect.value = error.chapter;
+                    errorInput.value = error.content;
+                    errorInput.dataset.errorId = error.id;
+                    document.getElementById('saveErrorBtn').style.display = 'none';
+                    document.getElementById('updateErrorBtn').style.display = 'block';
+                    // 滚动到错题本编辑器
+                    const notebook = document.getElementById('notebook');
+                    notebook.classList.add('active');
+                    notebook.scrollIntoView({ behavior: 'smooth' });
+                })
+                .catch(error => {
+                    console.error('获取错题失败:', error);
+                });
+        }
+
+        // 删除错题
+        function deleteError(errorId) {
+            if (confirm('确定要删除这道错题吗？')) {
+                fetch(`${API_BASE_URL}/api/errors/${errorId}`, {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // 刷新错题列表
+                        fetch(`${API_BASE_URL}/api/errors`)
+                            .then(response => response.json())
+                            .then(errors => {
+                                displayErrors(errors);
+                            });
+                    }
+                })
+                .catch(error => {
+                    console.error('删除错题失败:', error);
+                });
+            }
+        }
+
+        // 显示错题列表
+        function displayErrors(errors) {
+            const errorList = document.getElementById('errorList');
+            errorList.innerHTML = '';
+
+            errors.forEach(error => {
+                addErrorToList(error);
+            });
+        }
+
+        // 添加错题到列表
+        function addErrorToList(error) {
+            const errorList = document.getElementById('errorList');
+            const errorItem = document.createElement('div');
+            errorItem.className = 'error-item';
+            errorItem.innerHTML = `
+                <div class="error-chapter">${error.chapter}</div>
+                <div class="error-content">${error.content}</div>
+                <div class="error-actions">
+                    <button class="edit-btn" onclick="editError('${error.id}')">编辑</button>
+                    <button class="delete-btn" onclick="deleteError('${error.id}')">删除</button>
+                </div>
+            `;
+            errorList.appendChild(errorItem);
+        }
+    </script>
+</body>
+</html>

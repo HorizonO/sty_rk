@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学习计划管理系统</title>
+  <!-- 引入Element UI样式 -->
+  <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+  <!-- 引入Vue.js -->
+  <script src="https://unpkg.com/vue@2"></script>
+  <!-- 引入Element UI组件库 -->
+  <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+  <!-- 引入Axios用于API请求 -->
+  <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+  <style>
+    .container {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+    }
+    .sidebar {
+      width: 200px;
+      background-color: #f0f2f5;
+      padding: 20px;
+    }
+    .main-content {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .nav-item {
+      margin-bottom: 10px;
+      padding: 10px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .nav-item.active {
+      background-color: #409EFF;
+      color: white;
+    }
+    .nav-item:hover {
+      background-color: #e6f7ff;
+    }
+    .nav-item.active:hover {
+      background-color: #409EFF;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="container">
+      <!-- 侧边栏导航 -->
+      <div class="sidebar">
+        <h3 style="margin-bottom: 20px;">管理系统</h3>
+        <div 
+          class="nav-item" 
+          :class="{ active: activeTab === 'tasks' }" 
+          @click="activeTab = 'tasks'"
+        >
+          学习计划管理
+        </div>
+        <div 
+          class="nav-item" 
+          :class="{ active: activeTab === 'errors' }" 
+          @click="activeTab = 'errors'"
+        >
+          错题本管理
+        </div>
+      </div>
+      
+      <!-- 主内容区 -->
+      <div class="main-content">
+        <!-- 学习计划管理 -->
+        <div v-if="activeTab === 'tasks'">
+          <h2>学习计划管理</h2>
+          <el-button type="primary" @click="openTaskDialog()">添加任务</el-button>
+          
+          <!-- 阶段筛选 -->
+          <el-select v-model="selectedPhase" placeholder="选择阶段" style="margin: 10px 0;">
+            <el-option label="全部阶段" value="all"></el-option>
+            <el-option label="基础夯实期" value="phase1"></el-option>
+            <el-option label="强化提升期" value="phase2"></el-option>
+            <el-option label="真题实战期" value="phase3"></el-option>
+            <el-option label="冲刺备考期" value="phase4"></el-option>
+          </el-select>
+          
+          <!-- 任务列表 -->
+          <el-table :data="filteredTasks" style="width: 100%; margin-top: 20px;">
+            <el-table-column prop="title" label="任务标题" width="180"></el-table-column>
+            <el-table-column prop="content" label="任务内容" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="status" label="状态" width="100">
+              <template slot-scope="scope">
+                <el-tag :type="scope.row.status === 'completed' ? 'success' : 'warning'">
+                  {{ scope.row.status === 'completed' ? '已完成' : '未完成' }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="phase" label="所属阶段" width="120">
+              <template slot-scope="scope">
+                {{ getPhaseName(scope.row.phase) }}
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="150">
+              <template slot-scope="scope">
+                <el-button size="small" @click="editTask(scope.row)">编辑</el-button>
+                <el-button size="small" type="danger" @click="deleteTask(scope.row._id)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+        
+        <!-- 错题本管理 -->
+        <div v-if="activeTab === 'errors'">
+          <h2>错题本管理</h2>
+          <el-button type="primary" @click="openErrorDialog()">添加错题</el-button>
+          
+          <!-- 章节筛选 -->
+          <el-select v-model="selectedChapter" placeholder="选择章节" style="margin: 10px 0;">
+            <el-option label="全部章节" value="all"></el-option>
+            <el-option label="第1章 信息化和信息系统" value="chapter1"></el-option>
+            <el-option label="第2章 信息系统项目管理基础" value="chapter2"></el-option>
+            <el-option label="第3章 项目整合管理" value="chapter3"></el-option>
+            <el-option label="第4章 项目范围管理" value="chapter4"></el-option>
+            <el-option label="第5章 项目进度管理" value="chapter5"></el-option>
+            <el-option label="第6章 项目成本管理" value="chapter6"></el-option>
+            <el-option label="第7章 项目质量管理" value="chapter7"></el-option>
+            <el-option label="第8章 项目资源管理" value="chapter8"></el-option>
+            <el-option label="第9章 项目沟通管理" value="chapter9"></el-option>
+            <el-option label="第10章 项目风险管理" value="chapter10"></el-option>
+            <el-option label="第11章 项目采购管理" value="chapter11"></el-option>
+            <el-option label="第12章 项目干系人管理" value="chapter12"></el-option>
+            <el-option label="第13章 信息系统安全管理" value="chapter13"></el-option>
+            <el-option label="第14章 信息系统综合测试与管理" value="chapter14"></el-option>
+            <el-option label="第15章 信息系统项目管理高级知识" value="chapter15"></el-option>
+          </el-select>
+          
+          <!-- 错题列表 -->
+          <el-table :data="filteredErrors" style="width: 100%; margin-top: 20px;">
+            <el-table-column prop="chapter" label="所属章节" width="200">
+              <template slot-scope="scope">
+                {{ getChapterName(scope.row.chapter) }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="content" label="错题内容" show-overflow-tooltip></el-table-column>
+            <el-table-column label="操作" width="150">
+              <template slot-scope="scope">
+                <el-button size="small" @click="editError(scope.row)">编辑</el-button>
+                <el-button size="small" type="danger" @click="deleteError(scope.row._id)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 任务编辑对话框 -->
+    <el-dialog
+      :title="taskDialog.title"
+      :visible.sync="taskDialog.visible"
+      width="500px"
+    >
+      <el-form :model="taskForm" label-width="80px">
+        <el-form-item label="任务标题">
+          <el-input v-model="taskForm.title"></el-input>
+        </el-form-item>
+        <el-form-item label="任务内容">
+          <el-input type="textarea" v-model="taskForm.content" :rows="4"></el-input>
+        </el-form-item>
+        <el-form-item label="状态">
+          <el-select v-model="taskForm.status">
+            <el-option label="未完成" value="pending"></el-option>
+            <el-option label="已完成" value="completed"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="所属阶段">
+          <el-select v-model="taskForm.phase">
+            <el-option label="基础夯实期" value="phase1"></el-option>
+            <el-option label="强化提升期" value="phase2"></el-option>
+            <el-option label="真题实战期" value="phase3"></el-option>
+            <el-option label="冲刺备考期" value="phase4"></el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="taskDialog.visible = false">取消</el-button>
+        <el-button type="primary" @click="saveTask">保存</el-button>
+      </span>
+    </el-dialog>
+    
+    <!-- 错题编辑对话框 -->
+    <el-dialog
+      :title="errorDialog.title"
+      :visible.sync="errorDialog.visible"
+      width="500px"
+    >
+      <el-form :model="errorForm" label-width="80px">
+        <el-form-item label="所属章节">
+          <el-select v-model="errorForm.chapter">
+            <el-option label="第1章 信息化和信息系统" value="chapter1"></el-option>
+            <el-option label="第2章 信息系统项目管理基础" value="chapter2"></el-option>
+            <el-option label="第3章 项目整合管理" value="chapter3"></el-option>
+            <el-option label="第4章 项目范围管理" value="chapter4"></el-option>
+            <el-option label="第5章 项目进度管理" value="chapter5"></el-option>
+            <el-option label="第6章 项目成本管理" value="chapter6"></el-option>
+            <el-option label="第7章 项目质量管理" value="chapter7"></el-option>
+            <el-option label="第8章 项目资源管理" value="chapter8"></el-option>
+            <el-option label="第9章 项目沟通管理" value="chapter9"></el-option>
+            <el-option label="第10章 项目风险管理" value="chapter10"></el-option>
+            <el-option label="第11章 项目采购管理" value="chapter11"></el-option>
+            <el-option label="第12章 项目干系人管理" value="chapter12"></el-option>
+            <el-option label="第13章 信息系统安全管理" value="chapter13"></el-option>
+            <el-option label="第14章 信息系统综合测试与管理" value="chapter14"></el-option>
+            <el-option label="第15章 信息系统项目管理高级知识" value="chapter15"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="错题内容">
+          <el-input type="textarea" v-model="errorForm.content" :rows="6"></el-input>
+        </el-form-item>
+      </el-form>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="errorDialog.visible = false">取消</el-button>
+        <el-button type="primary" @click="saveError">保存</el-button>
+      </span>
+    </el-dialog>
+  </div>
+
+  <script>
+    new Vue({
+      el: '#app',
+      data() {
+        return {
+          activeTab: 'tasks',
+          selectedPhase: 'all',
+          selectedChapter: 'all',
+          tasks: [],
+          errors: [],
+          taskDialog: {
+            visible: false,
+            title: '添加任务'
+          },
+          errorDialog: {
+            visible: false,
+            title: '添加错题'
+          },
+          taskForm: {
+            title: '',
+            content: '',
+            status: 'pending',
+            phase: 'phase1'
+          },
+          errorForm: {
+            chapter: 'chapter1',
+            content: ''
+          },
+          editingTaskId: null,
+          editingErrorId: null
+        };
+      },
+      computed: {
+        filteredTasks() {
+          if (this.selectedPhase === 'all') {
+            return this.tasks;
+          } else {
+            return this.tasks.filter(task => task.phase === this.selectedPhase);
+          }
+        },
+        filteredErrors() {
+          if (this.selectedChapter === 'all') {
+            return this.errors;
+          } else {
+            return this.errors.filter(error => error.chapter === this.selectedChapter);
+          }
+        }
+      },
+      mounted() {
+        this.fetchTasks();
+        this.fetchErrors();
+      },
+      methods: {
+        // 获取学习计划
+        fetchTasks() {
+          axios.get('http://localhost:3000/api/tasks')
+            .then(response => {
+              this.tasks = response.data;
+            })
+            .catch(error => {
+              this.$message.error('获取任务失败');
+              console.error(error);
+            });
+        },
+        
+        // 获取错题
+        fetchErrors() {
+          axios.get('http://localhost:3000/api/errors')
+            .then(response => {
+              this.errors = response.data;
+            })
+            .catch(error => {
+              this.$message.error('获取错题失败');
+              console.error(error);
+            });
+        },
+        
+        // 打开任务对话框
+        openTaskDialog() {
+          this.taskDialog.title = '添加任务';
+          this.taskForm = {
+            title: '',
+            content: '',
+            status: 'pending',
+            phase: 'phase1'
+          };
+          this.editingTaskId = null;
+          this.taskDialog.visible = true;
+        },
+        
+        // 打开错题对话框
+        openErrorDialog() {
+          this.errorDialog.title = '添加错题';
+          this.errorForm = {
+            chapter: 'chapter1',
+            content: ''
+          };
+          this.editingErrorId = null;
+          this.errorDialog.visible = true;
+        },
+        
+        // 编辑任务
+        editTask(task) {
+          this.taskDialog.title = '编辑任务';
+          this.taskForm = {
+            title: task.title,
+            content: task.content,
+            status: task.status,
+            phase: task.phase
+          };
+          this.editingTaskId = task._id;
+          this.taskDialog.visible = true;
+        },
+        
+        // 编辑错题
+        editError(error) {
+          this.errorDialog.title = '编辑错题';
+          this.errorForm = {
+            chapter: error.chapter,
+            content: error.content
+          };
+          this.editingErrorId = error._id;
+          this.errorDialog.visible = true;
+        },
+        
+        // 保存任务
+        saveTask() {
+          if (this.editingTaskId) {
+            // 更新任务
+            axios.put(`http://localhost:3000/api/tasks/${this.editingTaskId}`, this.taskForm)
+              .then(response => {
+                this.$message.success('任务更新成功');
+                this.fetchTasks();
+                this.taskDialog.visible = false;
+              })
+              .catch(error => {
+                this.$message.error('任务更新失败');
+                console.error(error);
+              });
+          } else {
+            // 添加任务
+            axios.post('http://localhost:3000/api/tasks', this.taskForm)
+              .then(response => {
+                this.$message.success('任务添加成功');
+                this.fetchTasks();
+                this.taskDialog.visible = false;
+              })
+              .catch(error => {
+                this.$message.error('任务添加失败');
+                console.error(error);
+              });
+          }
+        },
+        
+        // 保存错题
+        saveError() {
+          if (this.editingErrorId) {
+            // 更新错题
+            axios.put(`http://localhost:3000/api/errors/${this.editingErrorId}`, this.errorForm)
+              .then(response => {
+                this.$message.success('错题更新成功');
+                this.fetchErrors();
+                this.errorDialog.visible = false;
+              })
+              .catch(error => {
+                this.$message.error('错题更新失败');
+                console.error(error);
+              });
+          } else {
+            // 添加错题
+            axios.post('http://localhost:3000/api/errors', this.errorForm)
+              .then(response => {
+                this.$message.success('错题添加成功');
+                this.fetchErrors();
+                this.errorDialog.visible = false;
+              })
+              .catch(error => {
+                this.$message.error('错题添加失败');
+                console.error(error);
+              });
+          }
+        },
+        
+        // 删除任务
+        deleteTask(id) {
+          this.$confirm('确定要删除这个任务吗？', '提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+          }).then(() => {
+            axios.delete(`http://localhost:3000/api/tasks/${id}`)
+              .then(response => {
+                this.$message.success('任务删除成功');
+                this.fetchTasks();
+              })
+              .catch(error => {
+                this.$message.error('任务删除失败');
+                console.error(error);
+              });
+          }).catch(() => {
+            // 取消删除
+          });
+        },
+        
+        // 删除错题
+        deleteError(id) {
+          this.$confirm('确定要删除这个错题吗？', '提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+          }).then(() => {
+            axios.delete(`http://localhost:3000/api/errors/${id}`)
+              .then(response => {
+                this.$message.success('错题删除成功');
+                this.fetchErrors();
+              })
+              .catch(error => {
+                this.$message.error('错题删除失败');
+                console.error(error);
+              });
+          }).catch(() => {
+            // 取消删除
+          });
+        },
+        
+        // 获取阶段名称
+        getPhaseName(phase) {
+          const phaseMap = {
+            'phase1': '基础夯实期',
+            'phase2': '强化提升期',
+            'phase3': '真题实战期',
+            'phase4': '冲刺备考期'
+          };
+          return phaseMap[phase] || phase;
+        },
+        
+        // 获取章节名称
+        getChapterName(chapter) {
+          const chapterMap = {
+            'chapter1': '第1章 信息化和信息系统',
+            'chapter2': '第2章 信息系统项目管理基础',
+            'chapter3': '第3章 项目整合管理',
+            'chapter4': '第4章 项目范围管理',
+            'chapter5': '第5章 项目进度管理',
+            'chapter6': '第6章 项目成本管理',
+            'chapter7': '第7章 项目质量管理',
+            'chapter8': '第8章 项目资源管理',
+            'chapter9': '第9章 项目沟通管理',
+            'chapter10': '第10章 项目风险管理',
+            'chapter11': '第11章 项目采购管理',
+            'chapter12': '第12章 项目干系人管理',
+            'chapter13': '第13章 信息系统安全管理',
+            'chapter14': '第14章 信息系统综合测试与管理',
+            'chapter15': '第15章 信息系统项目管理高级知识'
+          };
+          return chapterMap[chapter] || chapter;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
