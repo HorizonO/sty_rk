@@ -44,111 +44,175 @@
     .nav-item.active:hover {
       background-color: #409EFF;
     }
+    .login-container {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #f0f2f5;
+    }
+    .login-form {
+      width: 400px;
+      padding: 30px;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+    }
+    .login-form h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #303133;
+    }
+    .user-info {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+    }
+    .user-info span {
+      margin-right: 10px;
+    }
   </style>
 </head>
 <body>
   <div id="app">
-    <div class="container">
-      <!-- 侧边栏导航 -->
-      <div class="sidebar">
-        <h3 style="margin-bottom: 20px;">管理系统</h3>
-        <div 
-          class="nav-item" 
-          :class="{ active: activeTab === 'tasks' }" 
-          @click="activeTab = 'tasks'"
-        >
-          学习计划管理
-        </div>
-        <div 
-          class="nav-item" 
-          :class="{ active: activeTab === 'errors' }" 
-          @click="activeTab = 'errors'"
-        >
-          错题本管理
-        </div>
+    <!-- 登录页面 -->
+    <div v-if="!isLoggedIn" class="login-container">
+      <div class="login-form">
+        <h2>管理系统登录</h2>
+        <el-form :model="loginForm" :rules="loginRules" ref="loginForm" label-width="80px">
+          <el-form-item label="用户名" prop="username">
+            <el-input v-model="loginForm.username" placeholder="请输入用户名"></el-input>
+          </el-form-item>
+          <el-form-item label="密码" prop="password">
+            <el-input type="password" v-model="loginForm.password" placeholder="请输入密码" show-password></el-input>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="login" style="width: 100%;">登录</el-button>
+          </el-form-item>
+        </el-form>
+      </div>
+    </div>
+    
+    <!-- 主系统页面 -->
+    <div v-else>
+      <div class="user-info">
+        <span>欢迎, {{ user.username }}</span>
+        <el-dropdown>
+          <el-button type="primary" size="small">
+            个人中心 <i class="el-icon-arrow-down"></i>
+          </el-button>
+          <el-dropdown-menu slot="dropdown">
+            <el-dropdown-item @click="openChangePasswordDialog">修改密码</el-dropdown-item>
+            <el-dropdown-item @click="logout">退出登录</el-dropdown-item>
+          </el-dropdown-menu>
+        </el-dropdown>
       </div>
       
-      <!-- 主内容区 -->
-      <div class="main-content">
-        <!-- 学习计划管理 -->
-        <div v-if="activeTab === 'tasks'">
-          <h2>学习计划管理</h2>
-          <el-button type="primary" @click="openTaskDialog()">添加任务</el-button>
-          
-          <!-- 阶段筛选 -->
-          <el-select v-model="selectedPhase" placeholder="选择阶段" style="margin: 10px 0;">
-            <el-option label="全部阶段" value="all"></el-option>
-            <el-option label="基础夯实期" value="phase1"></el-option>
-            <el-option label="强化提升期" value="phase2"></el-option>
-            <el-option label="真题实战期" value="phase3"></el-option>
-            <el-option label="冲刺备考期" value="phase4"></el-option>
-          </el-select>
-          
-          <!-- 任务列表 -->
-          <el-table :data="filteredTasks" style="width: 100%; margin-top: 20px;">
-            <el-table-column prop="title" label="任务标题" width="180"></el-table-column>
-            <el-table-column prop="content" label="任务内容" show-overflow-tooltip></el-table-column>
-            <el-table-column prop="status" label="状态" width="100">
-              <template slot-scope="scope">
-                <el-tag :type="scope.row.status === 'completed' ? 'success' : 'warning'">
-                  {{ scope.row.status === 'completed' ? '已完成' : '未完成' }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="phase" label="所属阶段" width="120">
-              <template slot-scope="scope">
-                {{ getPhaseName(scope.row.phase) }}
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" width="150">
-              <template slot-scope="scope">
-                <el-button size="small" @click="editTask(scope.row)">编辑</el-button>
-                <el-button size="small" type="danger" @click="deleteTask(scope.row._id)">删除</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
+      <div class="container">
+        <!-- 侧边栏导航 -->
+        <div class="sidebar">
+          <h3 style="margin-bottom: 20px;">管理系统</h3>
+          <div 
+            class="nav-item" 
+            :class="{ active: activeTab === 'tasks' }" 
+            @click="activeTab = 'tasks'"
+          >
+            学习计划管理
+          </div>
+          <div 
+            class="nav-item" 
+            :class="{ active: activeTab === 'errors' }" 
+            @click="activeTab = 'errors'"
+          >
+            错题本管理
+          </div>
         </div>
         
-        <!-- 错题本管理 -->
-        <div v-if="activeTab === 'errors'">
-          <h2>错题本管理</h2>
-          <el-button type="primary" @click="openErrorDialog()">添加错题</el-button>
+        <!-- 主内容区 -->
+        <div class="main-content">
+          <!-- 学习计划管理 -->
+          <div v-if="activeTab === 'tasks'">
+            <h2>学习计划管理</h2>
+            <el-button type="primary" @click="openTaskDialog()">添加任务</el-button>
+            
+            <!-- 阶段筛选 -->
+            <el-select v-model="selectedPhase" placeholder="选择阶段" style="margin: 10px 0;">
+              <el-option label="全部阶段" value="all"></el-option>
+              <el-option label="基础夯实期" value="phase1"></el-option>
+              <el-option label="强化提升期" value="phase2"></el-option>
+              <el-option label="真题实战期" value="phase3"></el-option>
+              <el-option label="冲刺备考期" value="phase4"></el-option>
+            </el-select>
+            
+            <!-- 任务列表 -->
+            <el-table :data="filteredTasks" style="width: 100%; margin-top: 20px;">
+              <el-table-column prop="title" label="任务标题" width="180"></el-table-column>
+              <el-table-column prop="content" label="任务内容" show-overflow-tooltip></el-table-column>
+              <el-table-column prop="status" label="状态" width="100">
+                <template slot-scope="scope">
+                  <el-tag :type="scope.row.status === 'completed' ? 'success' : 'warning'">
+                    {{ scope.row.status === 'completed' ? '已完成' : '未完成' }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column prop="phase" label="所属阶段" width="120">
+                <template slot-scope="scope">
+                  {{ getPhaseName(scope.row.phase) }}
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" width="150">
+                <template slot-scope="scope">
+                  <el-button size="small" @click="editTask(scope.row)">编辑</el-button>
+                  <el-button size="small" type="danger" @click="deleteTask(scope.row._id)">删除</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
           
-          <!-- 章节筛选 -->
-          <el-select v-model="selectedChapter" placeholder="选择章节" style="margin: 10px 0;">
-            <el-option label="全部章节" value="all"></el-option>
-            <el-option label="第1章 信息化和信息系统" value="chapter1"></el-option>
-            <el-option label="第2章 信息系统项目管理基础" value="chapter2"></el-option>
-            <el-option label="第3章 项目整合管理" value="chapter3"></el-option>
-            <el-option label="第4章 项目范围管理" value="chapter4"></el-option>
-            <el-option label="第5章 项目进度管理" value="chapter5"></el-option>
-            <el-option label="第6章 项目成本管理" value="chapter6"></el-option>
-            <el-option label="第7章 项目质量管理" value="chapter7"></el-option>
-            <el-option label="第8章 项目资源管理" value="chapter8"></el-option>
-            <el-option label="第9章 项目沟通管理" value="chapter9"></el-option>
-            <el-option label="第10章 项目风险管理" value="chapter10"></el-option>
-            <el-option label="第11章 项目采购管理" value="chapter11"></el-option>
-            <el-option label="第12章 项目干系人管理" value="chapter12"></el-option>
-            <el-option label="第13章 信息系统安全管理" value="chapter13"></el-option>
-            <el-option label="第14章 信息系统综合测试与管理" value="chapter14"></el-option>
-            <el-option label="第15章 信息系统项目管理高级知识" value="chapter15"></el-option>
-          </el-select>
-          
-          <!-- 错题列表 -->
-          <el-table :data="filteredErrors" style="width: 100%; margin-top: 20px;">
-            <el-table-column prop="chapter" label="所属章节" width="200">
-              <template slot-scope="scope">
-                {{ getChapterName(scope.row.chapter) }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="content" label="错题内容" show-overflow-tooltip></el-table-column>
-            <el-table-column label="操作" width="150">
-              <template slot-scope="scope">
-                <el-button size="small" @click="editError(scope.row)">编辑</el-button>
-                <el-button size="small" type="danger" @click="deleteError(scope.row._id)">删除</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
+          <!-- 错题本管理 -->
+          <div v-if="activeTab === 'errors'">
+            <h2>错题本管理</h2>
+            <el-button type="primary" @click="openErrorDialog()">添加错题</el-button>
+            
+            <!-- 章节筛选 -->
+            <el-select v-model="selectedChapter" placeholder="选择章节" style="margin: 10px 0;">
+              <el-option label="全部章节" value="all"></el-option>
+              <el-option label="第1章 信息化和信息系统" value="chapter1"></el-option>
+              <el-option label="第2章 信息系统项目管理基础" value="chapter2"></el-option>
+              <el-option label="第3章 项目整合管理" value="chapter3"></el-option>
+              <el-option label="第4章 项目范围管理" value="chapter4"></el-option>
+              <el-option label="第5章 项目进度管理" value="chapter5"></el-option>
+              <el-option label="第6章 项目成本管理" value="chapter6"></el-option>
+              <el-option label="第7章 项目质量管理" value="chapter7"></el-option>
+              <el-option label="第8章 项目资源管理" value="chapter8"></el-option>
+              <el-option label="第9章 项目沟通管理" value="chapter9"></el-option>
+              <el-option label="第10章 项目风险管理" value="chapter10"></el-option>
+              <el-option label="第11章 项目采购管理" value="chapter11"></el-option>
+              <el-option label="第12章 项目干系人管理" value="chapter12"></el-option>
+              <el-option label="第13章 信息系统安全管理" value="chapter13"></el-option>
+              <el-option label="第14章 信息系统综合测试与管理" value="chapter14"></el-option>
+              <el-option label="第15章 信息系统项目管理高级知识" value="chapter15"></el-option>
+            </el-select>
+            
+            <!-- 错题列表 -->
+            <el-table :data="filteredErrors" style="width: 100%; margin-top: 20px;">
+              <el-table-column prop="chapter" label="所属章节" width="200">
+                <template slot-scope="scope">
+                  {{ getChapterName(scope.row.chapter) }}
+                </template>
+              </el-table-column>
+              <el-table-column prop="content" label="错题内容" show-overflow-tooltip></el-table-column>
+              <el-table-column label="操作" width="150">
+                <template slot-scope="scope">
+                  <el-button size="small" @click="editError(scope.row)">编辑</el-button>
+                  <el-button size="small" type="danger" @click="deleteError(scope.row._id)">删除</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
         </div>
       </div>
     </div>
@@ -222,13 +286,100 @@
         <el-button type="primary" @click="saveError">保存</el-button>
       </span>
     </el-dialog>
+    
+    <!-- 修改密码对话框 -->
+    <el-dialog
+      title="修改密码"
+      :visible.sync="changePasswordDialog.visible"
+      width="400px"
+    >
+      <el-form :model="changePasswordForm" :rules="changePasswordRules" ref="changePasswordForm" label-width="100px">
+        <el-form-item label="旧密码" prop="oldPassword">
+          <el-input type="password" v-model="changePasswordForm.oldPassword" placeholder="请输入旧密码" show-password></el-input>
+        </el-form-item>
+        <el-form-item label="新密码" prop="newPassword">
+          <el-input type="password" v-model="changePasswordForm.newPassword" placeholder="请输入新密码" show-password></el-input>
+        </el-form-item>
+        <el-form-item label="确认新密码" prop="confirmPassword">
+          <el-input type="password" v-model="changePasswordForm.confirmPassword" placeholder="请确认新密码" show-password></el-input>
+        </el-form-item>
+      </el-form>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="changePasswordDialog.visible = false">取消</el-button>
+        <el-button type="primary" @click="changePassword">保存修改</el-button>
+      </span>
+    </el-dialog>
   </div>
 
   <script>
+    // 设置Axios默认请求头
+    axios.interceptors.request.use(config => {
+      const token = localStorage.getItem('token');
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+      return config;
+    });
+    
+    // 响应拦截器处理认证错误
+    axios.interceptors.response.use(response => {
+      return response;
+    }, error => {
+      if (error.response && error.response.status === 401) {
+        // 未认证，跳转到登录页面
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.reload();
+      }
+      return Promise.reject(error);
+    });
+    
     new Vue({
       el: '#app',
       data() {
         return {
+          // 登录状态
+          isLoggedIn: false,
+          user: {},
+          
+          // 登录表单
+          loginForm: {
+            username: '',
+            password: ''
+          },
+          loginRules: {
+            username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+            password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
+          },
+          
+          // 修改密码
+          changePasswordDialog: {
+            visible: false
+          },
+          changePasswordForm: {
+            oldPassword: '',
+            newPassword: '',
+            confirmPassword: ''
+          },
+          changePasswordRules: {
+            oldPassword: [{ required: true, message: '请输入旧密码', trigger: 'blur' }],
+            newPassword: [{ required: true, message: '请输入新密码', trigger: 'blur' }, { min: 6, message: '密码长度不能少于6位', trigger: 'blur' }],
+            confirmPassword: [
+              { required: true, message: '请确认新密码', trigger: 'blur' },
+              {
+                validator: (rule, value, callback) => {
+                  if (value !== this.changePasswordForm.newPassword) {
+                    callback(new Error('两次输入的密码不一致'));
+                  } else {
+                    callback();
+                  }
+                },
+                trigger: 'blur'
+              }
+            ]
+          },
+          
+          // 系统功能
           activeTab: 'tasks',
           selectedPhase: 'all',
           selectedChapter: 'all',
@@ -273,10 +424,83 @@
         }
       },
       mounted() {
-        this.fetchTasks();
-        this.fetchErrors();
+        // 检查登录状态
+        this.checkLoginStatus();
       },
       methods: {
+        // 检查登录状态
+        checkLoginStatus() {
+          const token = localStorage.getItem('token');
+          const userStr = localStorage.getItem('user');
+          
+          if (token && userStr) {
+            this.isLoggedIn = true;
+            this.user = JSON.parse(userStr);
+            this.fetchTasks();
+            this.fetchErrors();
+          } else {
+            this.isLoggedIn = false;
+          }
+        },
+        
+        // 登录
+        login() {
+          this.$refs.loginForm.validate((valid) => {
+            if (valid) {
+              axios.post('http://localhost:3000/api/auth/login', this.loginForm)
+                .then(response => {
+                  if (response.data.success) {
+                    localStorage.setItem('token', response.data.token);
+                    localStorage.setItem('user', JSON.stringify(response.data.user));
+                    this.isLoggedIn = true;
+                    this.user = response.data.user;
+                    this.fetchTasks();
+                    this.fetchErrors();
+                    this.$message.success('登录成功');
+                  }
+                })
+                .catch(error => {
+                  this.$message.error('登录失败：' + (error.response.data.message || '用户名或密码错误'));
+                });
+            }
+          });
+        },
+        
+        // 退出登录
+        logout() {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          this.isLoggedIn = false;
+          this.user = {};
+          this.$message.success('退出登录成功');
+        },
+        
+        // 打开修改密码对话框
+        openChangePasswordDialog() {
+          this.changePasswordForm = {
+            oldPassword: '',
+            newPassword: '',
+            confirmPassword: ''
+          };
+          this.changePasswordDialog.visible = true;
+        },
+        
+        // 修改密码
+        changePassword() {
+          this.$refs.changePasswordForm.validate((valid) => {
+            if (valid) {
+              axios.put('http://localhost:3000/api/auth/change-password', this.changePasswordForm)
+                .then(response => {
+                  this.$message.success('密码修改成功');
+                  this.changePasswordDialog.visible = false;
+                })
+                .catch(error => {
+                  this.$message.error('密码修改失败：' + (error.response.data.message || '旧密码错误'));
+                });
+            }
+          });
+        },
+        
         // 获取学习计划
         fetchTasks() {
           axios.get('http://localhost:3000/api/tasks')

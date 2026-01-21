@@ -4,8 +4,12 @@ const bodyParser = require('body-parser');
 const mongoose = require('mongoose');
 
 // 导入路由
+const authRoutes = require('./routes/auth');
 const taskRoutes = require('./routes/tasks');
 const errorRoutes = require('./routes/errors');
+
+// 导入认证中间件
+const { authMiddleware } = require('./utils/auth');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -26,8 +30,9 @@ mongoose.connect('mongodb://localhost:27017/study-plan', {
 });
 
 // 路由
-app.use('/api/tasks', taskRoutes);
-app.use('/api/errors', errorRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/tasks', authMiddleware, taskRoutes);
+app.use('/api/errors', authMiddleware, errorRoutes);
 
 // 健康检查
 app.get('/', (req, res) => {
